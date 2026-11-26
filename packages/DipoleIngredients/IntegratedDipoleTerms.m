@@ -13,6 +13,12 @@
 
 BeginPackage["DipoleIngredients`",{"FeynCalc`","EvalFeynCalcME2`","ExplLorentzAlgebra`","PhaseSpace`"}]
 
+getIntDipoleCoefficient::usage =
+	"getIntDipoleCoefficient[sjk,masses,intDipole,smParams,mu] gives the coefficients \"pole2\", "<>
+	"\"pole1\" and \"finite\" of 1/eps^2, 1/eps and eps^0 of an integrated dipole term at the "<>
+	"scale mu without the Born factor bornME2, i.e. the G function times prefactor and spin "<>
+	"average, as a function of s_jk = 2 p_j p_k. masses are the Born masses (only those of j and "<>
+	"k are used). No cut is applied.";
 getIntDipoleTerm::usage =
 	"getIntDipoleTerm[psPoint,masses,intDipole,smParams,mu] gives the coefficients \"pole2\", "<>
 	"\"pole1\" and \"finite\" of 1/eps^2, 1/eps and eps^0 of an integrated dipole term at the "<>
@@ -36,7 +42,10 @@ integratedDipoles = AssociationMap[integratedDipoleFile,
 plusDistKernels = AssociationMap[integratedDipoleFile[#<>"-plusDist"]&,
 	{"fermionFI","wBosonFI","goldstoneFI","fermionIF"}];
 
-integratedDipoleVariables[psPoint_,masses_,intDipole_,type_] :=
+sjkValue[psPoint_,intDipole_] :=
+	With[{j=intDipole["jk"][[1]],k=intDipole["jk"][[2]]}, 2*lorentzProduct[psPoint[[j]],psPoint[[k]]]]
+
+integratedDipoleVariables[sjkVal_,masses_,intDipole_,type_] :=
 Module[{j,k,vars},
 	{j,k} = intDipole["jk"];
 	vars = <|
@@ -44,7 +53,7 @@ Module[{j,k,vars},
 		mj -> Lookup[intDipole,"regulatorMass",masses[[j]]],
 		mk2 -> mk^2,
 		mj2 -> mj^2,
-		sjk -> 2*lorentzProduct[psPoint[[j]],psPoint[[k]]],
+		sjk -> sjkVal,
 		qjk2 -> If[type==="FF",sjk+mj^2+mk^2,-sjk+mj^2+mk^2],
 		qjk -> Sqrt[qjk2],
 		vjk -> Sqrt[kallenLambda[qjk2,mj2,mk2]]/sjk,
@@ -65,21 +74,30 @@ prefactor[intDipole_,type_,smParams_] :=
 bornME2[psPoint_,intDipole_,smParams_] :=
 	Re[evalME2[intDipole["bornME2"],Join[momentumRules[psPoint],gaugeVectorRules[psPoint]],{},smParams]]
 
-Options[getIntDipoleTerm] = {"cut"->(True&)};
-getIntDipoleTerm[psPoint_,masses_,intDipole_,smParams_,mu_,OptionsPattern[]] :=
-Module[{type,vars,expr,factor,born,pole2,pole1,finite,logScale},
+(*symbolic coefficients of 1/eps^2, 1/eps, eps^0 of an integrated dipole, computed once per
+  dipole id and type (each kernel fills its own cache on first use)*)
+laurentCoefficients[id_,type_] := laurentCoefficients[id,type] =
+	With[{expr=integratedDipoles[id]/.If[type==="FF",{},{sja->sjk,qja2->qjk2}]},
+		SeriesCoefficient[expr,{\[Epsilon],0,#}]&/@{-2,-1,0}];
+
+getIntDipoleCoefficient[sjkVal_,masses_,intDipole_,smParams_,mu_] :=
+Module[{type,vars,factor,pole2,pole1,finite,logScale},
 	type = dipoleType@@intDipole["jk"];
-	vars = Append[integratedDipoleVariables[psPoint,masses,intDipole,type],\[Mu]Scale->mu];
-	If[!OptionValue["cut"][psPoint], Return[<|"pole2"->0,"pole1"->0,"finite"->0|>]];
-	expr = integratedDipoles[intDipole["id"]]/.If[type==="FF",{},{sja->sjk,qja2->qjk2}];
+	vars = Append[integratedDipoleVariables[sjkVal,masses,intDipole,type],\[Mu]Scale->mu];
 	factor = prefactor[intDipole,type,smParams];
-	born = bornME2[psPoint,intDipole,smParams];
-	{pole2,pole1,finite} = (factor*(SeriesCoefficient[expr,{\[Epsilon],0,#}]//.vars)*born)&/@{-2,-1,0};
+	{pole2,pole1,finite} = (factor*(#//.vars))&/@laurentCoefficients[intDipole["id"],type];
 	logScale = Log[mu^2/Abs[sjk]]/.vars;
 	<|"pole2"->pole2,
 	  "pole1"->pole1+pole2*logScale,
 	  "finite"->finite+(pole1*logScale+pole2*(1/2)*logScale^2)|>
 	];
+
+Options[getIntDipoleTerm] = {"cut"->(True&)};
+getIntDipoleTerm[psPoint_,masses_,intDipole_,smParams_,mu_,OptionsPattern[]] :=
+	If[!OptionValue["cut"][psPoint],
+		<|"pole2"->0,"pole1"->0,"finite"->0|>,
+		getIntDipoleCoefficient[sjkValue[psPoint,intDipole],masses,intDipole,smParams,mu]*
+			bornME2[psPoint,intDipole,smParams]];
 
 Options[getIntDipoleSum] = Options[getIntDipoleTerm];
 getIntDipoleSum[psPoint_,masses_,intDipoles_,smParams_,mu_,opts:OptionsPattern[]] :=
@@ -90,7 +108,7 @@ Module[{type,term},
 	type = dipoleType@@intDipole["jk"];
 	term = prefactor[intDipole,type,smParams]*
 		(plusDistKernels[intDipole["id"]]/.{sja->sjk,qja2->qjk2}/.x->xValue/.
-			integratedDipoleVariables[psPoint,masses,intDipole,type])*
+			integratedDipoleVariables[sjkValue[psPoint,intDipole],masses,intDipole,type])*
 		bornME2[psPoint,intDipole,smParams];
 	Switch[part,"1",term,"x",term/xValue]
 	];
