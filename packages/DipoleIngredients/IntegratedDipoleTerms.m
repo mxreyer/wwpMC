@@ -23,6 +23,11 @@ getIntDipoleTerm::usage =
 	"getIntDipoleTerm[psPoint,masses,intDipole,smParams,mu] gives the coefficients \"pole2\", "<>
 	"\"pole1\" and \"finite\" of 1/eps^2, 1/eps and eps^0 of an integrated dipole term at the "<>
 	"scale mu.";
+clearIntDipoleCoefficientCache::usage =
+	"clearIntDipoleCoefficientCache[] empties the cache used by getIntDipoleTerm with "<>
+	"\"cacheCoefficient\"->True. With that option, the coefficient is cached per dipole and per "<>
+	"value of s_jk rounded to \"cacheDigits\" (default 30) significant digits; use it only when "<>
+	"s_jk takes few distinct values (FF dipoles of a 2->2 process at fixed sqrt(s)).";
 getIntDipoleSum::usage =
 	"getIntDipoleSum[psPoint,masses,intDipoles,smParams,mu] sums getIntDipoleTerm.";
 getPlusDistTerm::usage =
@@ -92,11 +97,32 @@ Module[{type,vars,factor,pole2,pole1,finite,logScale},
 	  "finite"->finite+(pole1*logScale+pole2*(1/2)*logScale^2)|>
 	];
 
-Options[getIntDipoleTerm] = {"cut"->(True&)};
+(*cache of getIntDipoleCoefficient, keyed on s_jk rounded to cacheDigits significant digits
+  (as exact integers, so that values of s_jk that differ only in the last digits hit the same
+  entry). Only useful if s_jk takes few distinct values, e.g. FF dipoles of a 2->2 process at
+  fixed sqrt(s); otherwise the cache grows with every phase-space point.*)
+sjkCacheKey[sjkVal_,digits_] :=
+	With[{e=Floor[Log10[Abs[sjkVal]]]}, {Round[sjkVal*10^(digits-1-e)],e}]
+
+cachedIntDipoleCoefficient[sjkVal_,masses_,intDipole_,smParams_,mu_,digits_] :=
+	With[{key={sjkCacheKey[sjkVal,digits],intDipole["id"],intDipole["jk"],intDipole["charges"],
+			intDipole["spinAverage"],Lookup[intDipole,"regulatorMass",None],masses[[intDipole["jk"]]],
+			smParams,mu}},
+		If[KeyExistsQ[coefficientCache,key],
+			coefficientCache[key],
+			coefficientCache[key] = getIntDipoleCoefficient[sjkVal,masses,intDipole,smParams,mu]]];
+
+coefficientCache = <||>;
+clearIntDipoleCoefficientCache[] := (coefficientCache = <||>;);
+
+Options[getIntDipoleTerm] = {"cut"->(True&),"cacheCoefficient"->False,"cacheDigits"->30};
 getIntDipoleTerm[psPoint_,masses_,intDipole_,smParams_,mu_,OptionsPattern[]] :=
 	If[!OptionValue["cut"][psPoint],
 		<|"pole2"->0,"pole1"->0,"finite"->0|>,
-		getIntDipoleCoefficient[sjkValue[psPoint,intDipole],masses,intDipole,smParams,mu]*
+		If[TrueQ[OptionValue["cacheCoefficient"]],
+			cachedIntDipoleCoefficient[sjkValue[psPoint,intDipole],masses,intDipole,smParams,mu,
+				OptionValue["cacheDigits"]],
+			getIntDipoleCoefficient[sjkValue[psPoint,intDipole],masses,intDipole,smParams,mu]]*
 			bornME2[psPoint,intDipole,smParams]];
 
 Options[getIntDipoleSum] = Options[getIntDipoleTerm];
