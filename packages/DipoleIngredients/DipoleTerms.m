@@ -33,7 +33,8 @@ dipoleType[i_,k_] := Which[i>2&&k<=2,"FI", i>2&&k>2,"FF", i<=2&&k>2,"IF"]
 
 Options[getDipoleTerm] = {"cut"->(True&)};
 getDipoleTerm[psPoint_,masses_,dipole_,smParams_,OptionsPattern[]] :=
-Module[{i,j,k,type,values,result,bornMomenta,momRules,mu,nu,splitting,bornME2,kinematicFactor,
+(*mu, nu are not localized so that insertDipoleVariables reuses the function of the dipole tensor*)
+Module[{i,j,k,type,values,result,bornMomenta,momRules,splitting,bornME2,kinematicFactor,
 	prefactor},
 	{i,j,k} = dipole["ijk"];
 	type = dipoleType[i,k];
@@ -51,10 +52,10 @@ Module[{i,j,k,type,values,result,bornMomenta,momRules,mu,nu,splitting,bornME2,ki
 		bornME2 = evalME2[dipole["bornME2"],momRules,{},smParams],
 		(*T^mu T^nu* contracted with the dipole tensor*)
 		splitting = 1;
-		bornME2 = TensorContract[
-			me2Tensor[dipole["polarizationVectors"],dipole["bornME2"],momRules,smParams]\[TensorProduct]
+		bornME2 = Total[
+			me2Tensor[dipole["polarizationVectors"],dipole["bornME2"],momRules,smParams]*
 			(insertDipoleVariables[dipole["splittingFunction"][mu,nu],type,values]/.smParams),
-			{{1,3},{2,4}}]];
+			2]];
 	bornME2 = Re[bornME2];
 	kinematicFactor = Switch[type,
 		"FF", 1/(insertDipoleVariables[

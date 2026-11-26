@@ -57,13 +57,48 @@ Module[{epsRules,spRules,smpRules,powRules,abbreviated,powArgs},
 evalME2[{function_Function,args_},momRules_,polRules_,smParams_] :=
 	function@@Map[(evalInvariants[#,momRules,polRules]/.smParams)&,args]
 
+(*Scalar product and Levi-Civita contraction (= epsContract) of explicit or symbolic 4-vectors*)
+explicitProduct[{a_,b_}] := a . minkowskiMetric . b
+explicitProduct[{a_,b_,c_,d_}] := -Det[{a,b,c,d}]
+
+(*me2 is bilinear in eps and epsConj: me2 = c_ab X_a Y_b + d_c Z_c with the scalar products and
+  Levi-Civita contractions X_a (Y_b) containing only eps (epsConj) and Z_c containing both. Made once
+  per matrix element and parameter set: the momenta of me2, a function of their components giving the
+  eps-free invariants, dX_a/deps^mu, dY_b/depsConj^nu and d^2Z_c/(deps^mu depsConj^nu), and a function
+  of the invariants giving c_ab and d_c.*)
+tensorFunctions[{eps_,epsConj_},{function_,args_},smParams_] :=
+tensorFunctions[{eps,epsConj},{function,args},smParams] =
+Module[{me2,structs,xs,ys,zs,x,y,z,coefficients,invs,moms,comp,explicit,slotFunction},
+	me2 = function@@args;
+	structs = DeleteDuplicates@Cases[me2,(Pair|Eps)[q__]/;!FreeQ[{q},eps|epsConj],Infinity];
+	xs = Select[structs,FreeQ[#,epsConj]&];
+	ys = Select[structs,FreeQ[#,eps]&];
+	zs = Complement[structs,xs,ys];
+	coefficients = me2/.Join[Thread[xs->Array[x,Length[xs]]],Thread[ys->Array[y,Length[ys]]],
+		Thread[zs->Array[z,Length[zs]]]];
+	coefficients = {Table[D[coefficients,x[a],y[b]],{a,Length[xs]},{b,Length[ys]}],
+		Table[D[coefficients,z[c]],{c,Length[zs]}]}/.smParams;
+	invs = DeleteDuplicates@Cases[coefficients,_Pair|_Eps,Infinity];
+	moms = Complement[DeleteDuplicates@Cases[me2,Momentum[q_]:>q,Infinity],{eps,epsConj}];
+	explicit[e_,subs_] := e/.(Pair|Eps)[q__]:>
+		explicitProduct[{q}/.Momentum[v_]:>v/.subs/.(#->Array[comp[#],4]&/@moms)];
+	slotFunction[e_,vars_] := Function@@{e/.Thread[vars->Slot/@Range[Length[vars]]]};
+	{moms,
+	 slotFunction[{
+		explicit[invs,{}],
+		Table[explicit[xa,{eps->UnitVector[4,mu]}],{xa,xs},{mu,4}],
+		Table[explicit[yb,{epsConj->UnitVector[4,nu]}],{yb,ys},{nu,4}],
+		Table[explicit[zc,{eps->UnitVector[4,mu],epsConj->UnitVector[4,nu]}],{zc,zs},{mu,4},{nu,4}]},
+		Flatten[Array[comp[#],4]&/@moms]],
+	 slotFunction[coefficients,invs]}
+	];
+
 me2Tensor[{eps_,epsConj_},me2_,momRules_,smParams_] :=
-Module[{indices,lower},
-	indices = Array[List,{4,4}];
-	lower = Map[If[#[[1]]>=#[[2]],
-		evalME2[me2,momRules,{eps->UnitVector[4,#[[1]]],epsConj->UnitVector[4,#[[2]]]},smParams],
-		0]&,indices,{2}];
-	lower+Conjugate[Map[If[#[[1]]<#[[2]],lower[[#[[2]],#[[1]]]],0]&,indices,{2}]]
+Module[{moms,invFunction,coefficientFunction,invs,dx,dy,dz,c,d},
+	{moms,invFunction,coefficientFunction} = tensorFunctions[{eps,epsConj},me2,smParams];
+	{invs,dx,dy,dz} = invFunction@@Flatten[moms/.momRules];
+	{c,d} = coefficientFunction@@invs;
+	Transpose[dx] . c . dy+d . dz
 	];
 
 End[]

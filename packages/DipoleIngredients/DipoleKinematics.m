@@ -151,7 +151,10 @@ Module[{values},
 	values
 	];
 
-insertDipoleVariables[e_,type_,values_] := dipoleVariableFunction[e,type][values]
+(*the function is made once per expression and type*)
+insertDipoleVariables[e_,type_,values_] := cachedDipoleVariableFunction[e,type][values]
+cachedDipoleVariableFunction[e_,type_] := cachedDipoleVariableFunction[e,type] =
+	dipoleVariableFunction[e,type]
 
 underlyingBornMomenta[psPoint_,{i_,j_,k_},values_] :=
 	Delete[ReplacePart[psPoint,{i->values[dipolePtij],k->values[dipolePtk]}],j]
