@@ -16,8 +16,11 @@ Get[FileNameJoin[{thisFileDir[],"..","setup","nunuWWP.m"}]];
 Get[FileNameJoin[{thisFileDir[],"VegasRuns.m"}]];
 
 iDipoles = intDipoles[subtraction];
+(*s_34 = s - 2 mW^2 is the same at every Born phase-space point, so the integrated dipole
+  coefficients are computed once (per kernel) and cached*)
 iIntegrand[psPoint_?numericMatrixQ] :=
-	getIntDipoleSum[psPoint,bornMasses,iDipoles,smParams,muDimReg,"cut"->cut]["finite"];
+	getIntDipoleSum[psPoint,bornMasses,iDipoles,smParams,muDimReg,"cut"->cut,
+		"cacheCoefficient"->True]["finite"];
 integrate[nPoints_,stateFile_,gridNo_] := vegasIntegrate2Body[iIntegrand,sqrtS,
 	bornMasses[[3]],bornMasses[[4]],Sequence@@vegasSettings[nPoints,stateFile,gridNo]];
 
