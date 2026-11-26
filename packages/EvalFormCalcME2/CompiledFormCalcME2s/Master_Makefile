@@ -1,0 +1,27 @@
+# Generates the FormCalc C code of |M_1|^2 with feynAmp.wl and builds the executable CalcFeynAmp.
+# compile_all.sh links this file into each process directory as Makefile.
+
+LOOPTOOLS_LIB ?= $(or $(WWPMC_LOOPTOOLS_LIB),$(HOME)/local/LoopTools/lib)
+GFORTRAN_LIB := $(dir $(shell gfortran -print-file-name=libgfortran.a))
+FORMCALC_LIBS = feynAmp_C/squaredme.a feynAmp_C/util.a
+
+.PHONY: all clean
+
+all: CalcFeynAmp
+
+CalcFeynAmp: CalcFeynAmp.cpp ../FormCalc.hpp feynAmp_C/squaredme.a
+	$(CXX) -std=c++14 -O2 -Wall -Wextra -o $@ CalcFeynAmp.cpp $(FORMCALC_LIBS) \
+	  $(LOOPTOOLS_LIB)/libooptools.a -L$(GFORTRAN_LIB) -lgfortran
+
+# The FormCalc 9.10 C code includes the model via MSSM.ch, which loads SM.ch (our model_sm.h).
+# Only the libraries are built, not FormCalc's example program run.
+feynAmp_C/squaredme.a: feynAmp.wl ../model_sm.h
+	rm -rf feynAmp_C fc-amp-*
+	wolframscript -file feynAmp.wl
+	cp ../model_sm.h feynAmp_C/models/SM.ch
+	perl -pi -e 's/model\.hc/MSSM.ch/' feynAmp_C/C/user.h
+	cd feynAmp_C && LT=$(LOOPTOOLS_LIB) FC=gfortran CC=gcc CXX=g++ ./configure --generic
+	cd feynAmp_C && $(MAKE) -j8 libs
+
+clean:
+	rm -rf feynAmp_C fc-amp-* CalcFeynAmp

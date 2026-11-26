@@ -1,0 +1,16 @@
+# output of the Mathematica runs (Vegas results and state files, plot data, plots)
+integration/output/
+plotting/data/
+plotting/plots/
+
+# generated matrix elements (see packages/EvalFormCalcME2/*/README.md)
+packages/EvalFormCalcME2/MathematicaInternalFormCalcME2s/helicityAmplitudes/
+packages/EvalFormCalcME2/CompiledFormCalcME2s/*/feynAmp_C/
+packages/EvalFormCalcME2/CompiledFormCalcME2s/*/Makefile
+packages/EvalFormCalcME2/CompiledFormCalcME2s/*/CalcFeynAmp
+packages/EvalFormCalcME2/CompiledFormCalcME2s/*/fc-amp-*
+
+.claude/
+.DS_Store
+__pycache__/
+*.swp
