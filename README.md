@@ -140,3 +140,9 @@ trajectories/        phase-space trajectories into the soft and collinear region
 plotting/            plot_figures.py (data/ and plots/ are created by the scripts)
 reference-results/   Vegas results of the published runs
 ```
+
+## License
+
+`wwpMC` is released under the [MIT License](LICENSE). The external tools it uses (FeynCalc,
+FeynArts, FormCalc, LoopTools, Cuba, Mathematica) are not part of this repository and come
+with their own licenses. If you use `wwpMC` in scientific work, please cite the paper above.
