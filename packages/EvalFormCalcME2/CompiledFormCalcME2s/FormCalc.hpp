@@ -16,6 +16,10 @@ extern struct SMParameters {
   double Mf[3][4], Mf2[3][4];
   double MW, MZ, MH, Alfa;
 } smpara_;
+
+// Fortran common block /momspec/ filled by VecSet. util.a declares it for a single particle only,
+// so it has to be defined here with the size needed for all 5 particles.
+double momspec_[5][12];
 }
 
 // all fermions are massless except the electron and the top quark (MT in model_sm.h)
