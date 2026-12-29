@@ -10,8 +10,8 @@ cross sections and integrated dipole terms for electroweak 2→2 processes with 
 photon. It implements the dipole subtraction terms for photon emission off W bosons
 (final-final and final-initial) proposed in
 
-> S. Dittmaier, M. Reyer, *Dipole subtraction for photon radiation off W bosons*
-> [[2612.24392]](https://arxiv.org/abs/2612.24392),
+> S. Dittmaier, M. Reyer, *Dipole subtraction for photon radiation off W bosons,*
+> [arXiv:2612.24392](https://arxiv.org/abs/2612.24392),
 
 together with the fermion dipoles of [hep-ph/9904440](https://arxiv.org/abs/hep-ph/9904440)
 that serve as surrogates and for the initial-state electron. It reproduces all `wwpMC`
@@ -27,7 +27,7 @@ results of the paper for
 | everything | Mathematica 13 (`wolframscript`), [FeynCalc](https://feyncalc.github.io) 9.3.1 with FeynArts 3.11 |
 | MC integration | [Cuba](https://feynarts.de/cuba) 4.2.2 (MathLink executable `Vegas`) |
 | real-emission matrix elements | [FeynArts](https://feynarts.de) 3.11/3.12, [FormCalc](https://feynarts.de/formcalc) 9.10 |
-| *(optional)* FormCalc C code for cross-checks | [LoopTools](https://feynarts.de/looptools) 2.16, gcc/g++/gfortran, GNU make |
+| FormCalc C code (optional cross-checks) | [LoopTools](https://feynarts.de/looptools) 2.16, gcc/g++/gfortran, GNU make |
 | plots / tables | python3, numpy, matplotlib |
 
 Paths to external tools are taken from environment variables (defaults in brackets):
@@ -65,8 +65,8 @@ they can be regenerated with `packages/EvalFeynCalcME2/FeynCalcME2s/mk_all_mes.s
 All Mathematica scripts can be run from the repository root with `wolframscript` or opened and
 evaluated in the front end. The integration drivers are steered by variables defined before
 loading them: `subtraction` (`"wBoson"`: W-boson dipoles, `"fermion"`: fermion surrogate
-dipoles), `nVegasIntegration` (10⁷ by default, 10⁶ for the runs behind the cloud plots),
-`nVegasWarmup`, `nVegasEventgen`, `useMultithreading` and `nKernels`.
+dipoles), `nVegasIntegration` (10⁷ by default, 10⁶ for the runs behind the "cloud" plots
+of Figure 2 and Figure 6), `nVegasWarmup`, `nVegasEventgen`, `useMultithreading` and `nKernels`.
 
 ```sh
 # example: one entry of Table 1
@@ -110,7 +110,7 @@ Fig. 6) are not part of this repository.
 | cuts | `setup/{nunuWWP,PeWnuP}.m` (`cut`), `PhaseSpace.m` (`beamAngleCut`, `pseudoRapidityCut`) |
 | dipole variables y, z, x, mappings Φ̃₀ (FF, FI, IF) | `DipoleIngredients/DipoleKinematics.m` (`dipoleVariableRules`) |
 | Sudakov decomposition, n^μ, k_⊥, g̃_L | `DipoleKinematics.m` (`dipoleNSud`, `dipoleKTSud`, `dipoleGL`) |
-| g^(sub)_{Wj,μν}, g^(sub)_{Wa,μν} | `DipoleIngredients/SplittingFunctions.m` (`wBosonDipoleFF`, `wBosonDipoleFI`) |
+| g^(sub)_{Wj,μν}, g^(sub)_{Wa,μν}| `DipoleIngredients/SplittingFunctions.m` (`wBosonDipoleFF`, `wBosonDipoleFI`) |
 | surrogate fermion dipoles (FF, FI), IF fermion dipole | `SplittingFunctions.m` (`fermionDipoleFF`, `fermionDipoleFI`, `fermionDipoleIF`) |
 | one dipole term \|M_sub,ij\|² | `DipoleIngredients/DipoleTerms.m` (`getDipoleTerm`) |
 | \|M₁\|²−\|M_sub\|² | `DipoleTerms.m` (`getRS`), `integration/integrate_*_RS.m` |
