@@ -1,3 +1,5 @@
+[![arXiv](https://img.shields.io/badge/arXiv-2501.01234-b31b1b.svg)](https://arxiv.org/abs/2612.24392)
+
 # wwpMC
 
 > **Note:** Refactored from my hand-written private
