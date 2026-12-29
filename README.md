@@ -3,7 +3,7 @@
 [![arXiv](https://img.shields.io/badge/arXiv-2612.24392-b31b1b.svg)](https://arxiv.org/abs/2612.24392)
 
 > Refactored from my hand-written private
-> implementation using [Claude Code](https://claude.com/claude-code).
+> implementation using [Claude Code](https://claude.com/claude-code). Tested to reproduce the published numbers.
 
 `wwpMC` is a Mathematica Monte Carlo code that computes dipole-subtracted real-emission
 cross sections and integrated dipole terms for electroweak $2\to2$ processes with an additional
