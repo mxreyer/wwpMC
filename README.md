@@ -40,18 +40,25 @@ export WWPMC_FORMCALC_TOOLS=/path/to/FormCalc/tools        # [~/local/FormCalc/t
 
 ## Installation
 
-1. Make the Mathematica packages in `packages/` known to Mathematica (symlinks into
-   `$UserBaseDirectory/Applications`, also used by the parallel kernels):
+1. Make sure that Mathematica finds FeynCalc, FeynArts and FormCalc. If FeynArts and FormCalc are
+   not on the search path yet, add the directories containing `FeynArts.m` and `FormCalc.m` to
+   `$Path` in `$UserBaseDirectory/Kernel/init.m` (`wolframscript -code '$UserBaseDirectory'`
+   prints the location):
+   ```mathematica
+   $Path = Join[{"/path/to/FeynArts", "/path/to/FormCalc"}, $Path];
+   ```
+2. Make the Mathematica packages in `packages/` known to Mathematica (symlinks into
+   `$UserBaseDirectory/Applications`, also used by the parallel kernels; requires `wolframscript`):
    ```sh
    ./install.sh
    ```
-2. Generate the FormCalc helicity amplitudes of the real-emission matrix elements $\vert\mathcal M_1\vert^2$. The
+3. Generate the FormCalc helicity amplitudes of the real-emission matrix elements $\vert\mathcal M_1\vert^2$. The
    setups compile them in machine precision for the MC integrations (`realME2`) and evaluate
    them in high precision for the trajectories (`realME2Helicity`):
    ```sh
    packages/EvalFormCalcME2/MathematicaInternalFormCalcME2s/mk_helicity_amps.sh
    ```
-3. *(optional, cross-checks)* Build the FormCalc C code of $\vert\mathcal M_1\vert^2$ (`realME2CalcFeynAmp`):
+4. *(optional, cross-checks)* Build the FormCalc C code of $\vert\mathcal M_1\vert^2$ (`realME2CalcFeynAmp`):
    ```sh
    packages/EvalFormCalcME2/CompiledFormCalcME2s/compile_all.sh
    ```

@@ -3,11 +3,15 @@
 # by symlinking packages/* into $UserBaseDirectory/Applications.
 set -e
 BDIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" >/dev/null 2>&1 && pwd )"
-case "$(uname -s)" in
-  Linux)  APPS="${HOME}/.Mathematica/Applications" ;;
-  Darwin) APPS="${HOME}/Library/Mathematica/Applications" ;;
-  *) echo "unknown system"; exit 1 ;;
-esac
+# Ask Mathematica for $UserBaseDirectory, since its default depends on the version.
+USERBASE="$(wolframscript -code '$UserBaseDirectory' 2>/dev/null | tr -d '"\r' | grep '^/' | tail -n 1)" || true
+if [ -z "${USERBASE}" ]; then
+  echo "could not determine \$UserBaseDirectory, check that this command prints a directory:" >&2
+  echo "  wolframscript -code '\$UserBaseDirectory'" >&2
+  exit 1
+fi
+APPS="${USERBASE}/Applications"
+echo "installing to ${APPS}"
 mkdir -p "${APPS}"
 for PKG in WwpmcHelpers ExplLorentzAlgebra PhaseSpace EvalFeynCalcME2 EvalFormCalcME2 DipoleIngredients; do
   if [ -e "${APPS}/${PKG}" ] && [ ! -L "${APPS}/${PKG}" ]; then
