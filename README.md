@@ -11,7 +11,7 @@ photon. It implements the dipole subtraction terms for photon emission off W bos
 (final-final and final-initial) proposed in
 
 > S. Dittmaier, M. Reyer, *Dipole subtraction for photon radiation off W bosons*
-> (FR-PHENO-2026-015),
+> [2612.24392](https://arxiv.org/abs/2612.24392),
 
 together with the fermion dipoles of [hep-ph/9904440](https://arxiv.org/abs/hep-ph/9904440)
 that serve as surrogates and for the initial-state electron. It reproduces all `wwpMC`
