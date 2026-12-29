@@ -1,6 +1,6 @@
 # wwpMC
 
-> **Note:** This project has been cleaned up and refactored from my hand-written private
+> **Note:** Refactored from my hand-written private
 > implementation using [Claude Code](https://claude.com/claude-code).
 
 `wwpMC` is a Mathematica Monte Carlo code that computes dipole-subtracted real-emission
