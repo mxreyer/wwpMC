@@ -1,7 +1,7 @@
 # FormCalc C code of the real-emission matrix elements (cross-checks)
 
 The integrations use the compiled helicity amplitudes of `../MathematicaInternalFormCalcME2s`.
-The FormCalc C code built here is an independent implementation of the same |M₁|² and is
+The FormCalc C code built here is an independent implementation of the same $\vert\mathcal M_1\vert^2$ and is
 kept for cross-checks (`realME2CalcFeynAmp` in `setup/{nunuWWP,PeWnuP}.m`).
 
 `<process>/feynAmp.wl` generates the FormCalc C code of the unpolarized squared real-emission
