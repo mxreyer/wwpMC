@@ -19,7 +19,9 @@ vegasSettings[nPoints_,stateFile_,gridNo_] := {
 
 setupParallelKernels[nKernels_,definitions_] := (
 	If[$KernelCount==0,If[nKernels===Automatic,LaunchKernels[],LaunchKernels[nKernels]]];
-	Cuba`MapSample = ParallelMap;
+	(*Vegas wraps the integrand in a symbol of the context Cuba`Vegas`. Without distributing it, the
+	  subkernels return the integrand unevaluated and all points are evaluated on the main kernel.*)
+	Cuba`MapSample = ParallelMap[##,DistributedContexts->{"Global`","Cuba`Vegas`"}]&;
 	DistributeDefinitions@@definitions;
 	Print["Vegas integrand evaluated on ",$KernelCount," parallel kernels."]);
 
