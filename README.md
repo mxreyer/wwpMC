@@ -26,7 +26,7 @@ results of the paper for
 |---|---|
 | everything | Mathematica 13 (`wolframscript`), [FeynCalc](https://feyncalc.github.io) 9.3.1 with FeynArts 3.11 |
 | MC integration | [Cuba](https://feynarts.de/cuba) 4.2.2 (MathLink executable `Vegas`) |
-| real-emission matrix elements | [FeynArts](https://feynarts.de) 3.11/3.12, [FormCalc](https://feynarts.de/formcalc) 9.10 |
+| real-emission matrix elements | [FeynArts](https://feynarts.de) 3.11, [FormCalc](https://feynarts.de/formcalc) 9.10 |
 | FormCalc C code (optional cross-checks) | [LoopTools](https://feynarts.de/looptools) 2.16, gcc/g++/gfortran, GNU make |
 | plots / tables | python3, numpy, matplotlib |
 
