@@ -8,7 +8,7 @@
 `wwpMC` is a Mathematica Monte Carlo code that computes dipole-subtracted real-emission
 cross sections and integrated dipole terms for electroweak 2→2 processes with an additional
 photon. It implements the dipole subtraction terms for photon emission off W bosons
-(final-final and final-initial) proposed in
+(final-final and final-initial) proposed in $`\nu`$ and $\nu$
 
 > S. Dittmaier, M. Reyer, *Dipole subtraction for photon radiation off W bosons,*
 > [arXiv:2612.24392](https://arxiv.org/abs/2612.24392),
