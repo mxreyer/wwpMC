@@ -8,7 +8,7 @@
 `wwpMC` is a Mathematica Monte Carlo code that computes dipole-subtracted real-emission
 cross sections and integrated dipole terms for electroweak 2→2 processes with an additional
 photon. It implements the dipole subtraction terms for photon emission off W bosons
-(final-final and final-initial) proposed in $`\nu`$ and $\nu$
+(final-final and final-initial) proposed in
 
 > S. Dittmaier, M. Reyer, *Dipole subtraction for photon radiation off W bosons,*
 > [arXiv:2612.24392](https://arxiv.org/abs/2612.24392),
@@ -121,8 +121,9 @@ Fig. 6) are not part of this repository.
 | 3-body phase-space parametrizations (App. B) | `PhaseSpace.m` (`mk3BodyPSPoint`, `vegasIntegrate3Body`) |
 | phase-space trajectories | `trajectories/Trajectories.m`, `PhaseSpace.m` (`psPointsFromParams`) |
 
-Conventions: the dipole splitting functions are implemented in the CSDT/Sherpa normalization
-(factor 1/(2 p_i k) [/x] and coupling 8πα pulled out); integrated dipoles are given in
+## Conventions
+
+Integrated dipoles are given in
 dimensional regularization for the soft singularity, and only their finite parts (μ = √s)
 enter σ_I,fin. The Born matrix elements in the dipole terms are evaluated in unitary gauge.
 
