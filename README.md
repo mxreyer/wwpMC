@@ -2,8 +2,10 @@
 
 [![arXiv](https://img.shields.io/badge/arXiv-2612.24392-b31b1b.svg)](https://arxiv.org/abs/2612.24392)
 
-> Refactored from my hand-written private
-> implementation using [Claude Code](https://claude.com/claude-code). Tested to reproduce the published numbers.
+> Refactored from my hand-written private implementation using [Claude
+> Code](https://claude.com/claude-code).
+> Tested to reproduce the published numbers (compare
+> `reference-results-paper/` vs `reference-results-repo/`).
 
 `wwpMC` is a Mathematica Monte Carlo code that computes dipole-subtracted real-emission
 cross sections and integrated dipole terms for electroweak $2\to2$ processes with an additional
@@ -99,11 +101,11 @@ plots. Results and Vegas state files go to `integration/output/<process>_<part>/
 interrupted integration continues from its state file. Use `--usetex` for LaTeX-typeset plots
 and `--format pgf` for the format used in the paper.
 
-The results of the published runs are contained in `reference-results/`:
+The results of the published runs (obtained with this repo) are contained in `reference-results-paper/`:
 
 ```sh
-python3 integration/combine-RSI.py --dir reference-results               # 10^7 points
-python3 integration/combine-RSI.py --dir reference-results --points 1M   # 10^6 points
+python3 integration/combine-RSI.py --dir reference-results-paper               # 10^7 points
+python3 integration/combine-RSI.py --dir reference-results-paper --points 1M   # 10^6 points
 ```
 
 The Sherpa results and the $\sigma_\mathrm{fin}^\mathrm{R}$ comparison figures (Figs. 2, 4, 7 and the Sherpa panels of
@@ -137,18 +139,19 @@ enter $\sigma_\mathrm{fin}^\mathrm{I}$. The Born matrix elements in the dipole t
 ## Layout
 
 ```
-packages/            Mathematica packages (linked by install.sh)
-  WwpmcHelpers/        file locations, numeric tests
-  ExplLorentzAlgebra/  explicit four-vector algebra
-  PhaseSpace/          phase-space points and parametrizations, Vegas integrations, cuts
-  EvalFeynCalcME2/     evaluation of the FeynCalc |M_0|^2; FeynCalcME2s/: Born MEs and generators
-  EvalFormCalcME2/     evaluation of the FormCalc |M_1|^2 (helicity amplitudes; C code for cross-checks)
-  DipoleIngredients/   differential and integrated dipole terms
-setup/               processes: parameters, matrix elements, cuts, dipoles
-integration/         MC integration drivers, combine-RSI.py
-trajectories/        phase-space trajectories into the soft and collinear regions
-plotting/            plot_figures.py (data/ and plots/ are created by the scripts)
-reference-results/   Vegas results of the published runs
+packages/                  Mathematica packages (linked by install.sh)
+  WwpmcHelpers/              file locations, numeric tests
+  ExplLorentzAlgebra/        explicit four-vector algebra
+  PhaseSpace/                phase-space points and parametrizations, Vegas integrations, cuts
+  EvalFeynCalcME2/           evaluation of the FeynCalc |M_0|^2; FeynCalcME2s/: Born MEs and generators
+  EvalFormCalcME2/           evaluation of the FormCalc |M_1|^2 (helicity amplitudes; C code for cross-checks)
+  DipoleIngredients/         differential and integrated dipole terms
+setup/                     processes: parameters, matrix elements, cuts, dipoles
+integration/               MC integration drivers, combine-RSI.py
+trajectories/              phase-space trajectories into the soft and collinear regions
+plotting/                  plot_figures.py (data/ and plots/ are created by the scripts)
+reference-results-paper/   Vegas results of the published runs (obtained with precursor of this repo)
+reference-results-repo/    Vegas results of the runs with this repo
 ```
 
 ## License

@@ -44,7 +44,8 @@ def main():
     ap.add_argument('--full', action='store_true', help='print full precision')
     ap.add_argument('--dir', default=os.path.join(HERE, 'output'),
                     help='directory with the <process>_<part> folders (default: integration/output; '
-                         'reference-results for the published numbers)')
+                         'reference-results-paper for the published numbers, '
+                         'reference-results-repo for pre-computed numbers from this repo)')
     args = ap.parse_args()
 
     for process, (unit, factor, parts) in PROCESSES.items():
